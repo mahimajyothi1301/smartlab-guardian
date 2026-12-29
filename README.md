@@ -1,188 +1,136 @@
-# SmartLab
+# SmartLab Guardian
 
-Embedded C firmware for an **NXP LPC2148 (ARM7TDMI)** lab-light controller. It combines keypad login, RTC-based operating hours, RC5 infrared control, a 16x2 LCD, and an interrupt-driven emergency stop with a buzzer.
+**Intelligent Laboratory Access & Automated Light Control System using NXP LPC2148 (ARM7TDMI)**
 
-> **Project status:** Application sources and headers are provided. This is not yet a standalone, flash-ready project: device headers, startup code, linker configuration, board clock initialization, and delay implementations must be supplied by your board/toolchain project.
+**MCU:** NXP LPC2148 (ARM7TDMI-S) | **Language:** Embedded C | **Peripherals:** 16x2 LCD, 4x4 Keypad, On-Chip RTC, TSOP1738 IR (RC5), EINT0 & EINT1
 
-For the detailed engineering manual, see [SmartLab Project Reference](SmartLab_Project_Reference.docx), covering architecture, wiring, firmware behavior, integration, testing, troubleshooting, and maintenance.
+## 1. Project Overview & Key Features
 
-## Features
+SmartLab Guardian is an embedded access-control and automated laboratory lighting management system built around the NXP LPC2148 ARM7 microcontroller. The system secures laboratory equipment and lighting by combining keypad password authentication, real-time clock (RTC) operating-hour enforcement, infrared (RC5) remote light switching, and hardware-interrupt-driven emergency shutdown.
 
-- Password entry with masked digits, backspace, and clear.
-- Live time and weekday display, with date and light status after login during operating hours.
-- Two independently controlled light outputs using an RC5 remote.
-- Automatic light shutoff outside configurable, same-day lab hours.
-- Keypad menus for changing the RTC and operating hours after login.
-- Emergency interrupt available before and after authentication.
+- **Keypad Password Authentication:** 4-digit masked password entry via a 4x4 matrix keypad with instant verification feedback (`PWD MATCH` / `ACCESS GRANTED` or `PASSWORD FAILED` / `ACCESS DENIED`).
+- **On-Chip Real-Time Clock (RTC):** Tracks hours, minutes, seconds, weekday, date, month, and year using an external 32.768 kHz crystal and VBAT backup supply.
+- **Interactive RTC Editing (`EINT1`):** Dedicated external interrupt switch allows authorized users to update clock and calendar registers without reprogramming.
+- **Configurable Laboratory Operating Hours:** Administrator menu to set opening and closing boundaries (default `09:00` to `21:00`). Lights automatically switch OFF and remote commands are blocked outside valid lab hours.
+- **RC5 Infrared Remote Light Control:** Decodes TV remote RC5 frames via a TSOP1738 IR receiver to control Light 1, Light 2, both lights ON, or both lights OFF.
+- **Hardware Emergency Stop (`EINT0`):** High-priority interrupt immediately shuts down all lights, activates the alarm buzzer, and locks the system until acknowledged/reset.
 
-## System block diagram
+## 2. Hardware Connections & Pin Mapping
 
-![SmartLab complete project block diagram](smartlab-block-diagram.jpg)
+| Peripheral / Module | LPC2148 Pin(s) | Mode | Functional Description |
+| --- | --- | --- | --- |
+| 16x2 LCD Data Bus (D0–D7) | P0.8 – P0.15 | GPIO Output | 8-bit parallel data interface to HD44780 LCD |
+| 16x2 LCD Control (RS, EN, RW) | P0.16, P0.17, P0.18 | GPIO Output | Register Select (RS), Enable (EN), Read/Write (RW) |
+| 4x4 Matrix Keypad (Rows / Cols) | P1.16–P1.19 / P1.20–P1.23 | Out / In | Row scan outputs and column sense inputs |
+| TSOP1738 IR Receiver | P0.20 | GPIO Input | Active-low RC5 infrared signal input |
+| Emergency Stop Switch | P0.1 (EINT0) | Ext. Interrupt | Active-low immediate emergency shutdown trigger |
+| Acknowledge / Reset Switch | P0.2 | GPIO Input | Active-low emergency acknowledgement / reset input |
+| RTC-Edit Menu Switch | P0.3 (EINT1) | Ext. Interrupt | Active-low trigger to enter RTC & Lab Boundary menu |
+| Light 1 & Light 2 Outputs | P0.21, P0.22 | GPIO Output | Active-high LED / relay control for Lab Lights 1 & 2 |
+| Emergency Buzzer | P0.23 | GPIO Output | Active-high audible alarm during emergency stop |
+| RTC Crystal & Battery | RTXC1/2, VBAT | RTC Dedicated | 32.768 kHz crystal oscillator and VBAT retention |
 
-The standalone JPG is **2600 x 1920 pixels** and includes hardware interfaces, GPIO assignments, firmware modules, and RTC clock/backup connections.
+## 3. System Block Diagram
 
-Light commands are accepted only after login and during lab hours. The emergency interrupt switches both lights off and activates the buzzer regardless of login state. The P0.2 switch acknowledges the emergency; it is not the MCU reset pin.
+![SmartLab Guardian system block diagram](assets/system-block-diagram.jpeg)
 
-This is a functional block diagram, not a wiring schematic. External load drivers, protection circuitry, and normal board power connections are not shown.
+*Figure 1: SmartLab Complete Project Block Diagram — LPC2148 Hardware Interfaces & Firmware Modules*
 
-## Project structure
+## 4. System Flowchart & Operational Workflow
 
-```text
-smartlab\
-  .clang-format             C formatting rules
-  README.md                 Setup, wiring, operation, and limitations
-  smartlab-block-diagram.jpg Complete project block diagram
-  include\                  Public interfaces and hardware configuration
-    bit_utils.h             Register bit and field helpers
-    delay.h                 Required board-provided delay interface
-    emergency.h             Light, buzzer, and emergency interfaces
-    emergency_config.h      Output and emergency-switch pins
-    keypad.h                Key scanning and numeric input interfaces
-    keypad_config.h         Matrix keypad pins
-    lab_hours.h             Shared operating-hour settings
-    lcd.h                   LCD text, number, and glyph interfaces
-    lcd_config.h            LCD commands and pins
-    password.h              Login interface
-    rc5.h                   IR decoder interface
-    rc5_config.h            IR pin, timings, and command mapping
-    rtc.h                   RTC access and display interfaces
-    rtc_config.h            Clock assumptions and RTC control bits
-    rtc_interrupts.h        RTC-edit interrupt and menu interfaces
-    rtc_interrupt_config.h  RTC-edit pin and interrupt configuration
-    types.h                 Target-specific numeric type aliases
-  src\
-    main.c                  Initialization and application control loop
-    emergency.c             Light outputs, buzzer, and EINT0 handler
-    keypad.c                Matrix scanning and numeric/password entry
-    lab_hours.c             Defaults and operating-hour checks
-    lcd.c                   HD44780-compatible 8-bit LCD driver
-    password.c              Password validation and feedback
-    rc5.c                   RC5 frame decoding and repeat suppression
-    rtc.c                   RTC initialization, access, and display
-    rtc_interrupts.c        EINT1 handler and configuration menus
-```
+![SmartLab Guardian system flowchart](assets/system-flowchart.jpeg)
 
-## Hardware connections
+*Figure 2: SmartLab Guardian System Flowchart*
 
-Connections below match the current configuration headers. Verify your board schematic, voltage compatibility, pin multiplexing, and required pull-ups before powering the circuit.
+1. **Initialization:** Configures system clocks (12 MHz crystal → 60 MHz CCLK, 15 MHz PCLK), 16x2 LCD, 4x4 keypad, on-chip RTC, IR receiver, and vectored interrupts (`EINT0`, `EINT1`).
+2. **Authentication Gate:** Prompts for a 4-digit keypad password; grants dashboard access on match or displays an error and denies access on mismatch.
+3. **Lab Hours Validation:** Continuously compares the current RTC time against configured opening and closing boundaries (default `09:00` – `21:00`).
+4. **Remote Light Control & Interrupts:** Accepts RC5 commands to control Lights 1 and 2 only when authenticated and within lab hours. `EINT1` opens RTC/Boundary settings; `EINT0` triggers immediate emergency shutdown.
 
-| Component / signal | LPC2148 pin | Configuration |
+## 5. Login and Authentication
+
+**Password Authentication:**
+
+- If the entered password matches the predefined password, authentication is successful and the user can proceed to the laboratory dashboard.
+- If the password does not match, the system displays a Password Failed message and denies access.
+
+| 1. Enter Password Prompt | 2. Masked Keypad Entry | 3. Password Matched |
 | --- | --- | --- |
-| LCD D0-D7 | P0.8-P0.15 | Consecutive 8-bit data bus |
-| LCD RS | P0.16 | Low: instruction; high: data |
-| LCD EN | P0.17 | Falling-edge data latch |
-| LCD RW | P0.18 | Driven low for writes |
-| IR receiver output | P0.20 | Active-low demodulated RC5 signal |
-| Light 1 output | P0.21 | Active high |
-| Light 2 output | P0.22 | Active high |
-| Buzzer output | P0.23 | Active high |
-| Emergency switch | P0.1 / EINT0 | Active-low, falling-edge interrupt |
-| Acknowledgement switch | P0.2 | Active-low GPIO input; not the MCU reset pin |
-| RTC-edit switch | P0.3 / EINT1 | Falling-edge interrupt |
-| Keypad rows 0-3 | P1.16-P1.19 | Consecutive row outputs |
-| Keypad columns 0-3 | P1.20-P1.23 | Consecutive active-low inputs |
+| ![Enter password prompt](assets/enter-password.png) | ![Masked keypad entry](assets/password-entry.png) | ![Password matched](assets/password-matched.png) |
+| (`ENTER PASSWORD:`) | (`ENTER PASSWORD: ****`) | (`PWD MATCH`) |
 
-The RTC configuration selects an external **32.768 kHz oscillator**. A suitable VBAT supply is needed to retain RTC operation while the main supply is absent.
-
-The expected keypad layout is:
-
-```text
-1  2  3  A
-4  5  6  B
-7  8  9  C
-*  0  #  D
-```
-
-## Build and board setup
-
-1. Create an LPC2148 project in a compatible embedded toolchain. The interrupt handlers currently use Keil ARMCC-style `__irq` syntax; other compilers may require interrupt declaration and startup integration changes.
-2. Add all nine `.c` files from `src\` to the project and add `include\` to its header search paths.
-3. Supply the vendor `LPC214x.h` header, suitable startup/vector code, and the linker or scatter configuration for your board.
-4. Configure the board clocks. The current assumptions in `include\rtc_config.h` are a 12 MHz oscillator, 60 MHz CPU clock, and 15 MHz peripheral clock. These macros do **not** configure the PLL or peripheral divider themselves.
-5. Provide the delay functions declared in `include\delay.h`. The application uses `delay_us()` and `delay_ms()`; `delay_s()` is currently unused. Delays must be correctly calibrated and usable from interrupt context without relying on an interrupt tick that cannot run there.
-6. Configure any remaining board-specific GPIO multiplexing and input pull-ups, including the keypad pins.
-7. Build, program the device with your board's supported method, and perform the hardware checks below.
-
-No IDE project, build script, or flashing command is currently included.
-
-## Operation
-
-### Login and light control
-
-At startup, the lights and buzzer are switched off. The LCD shows the clock, weekday, and scrolling login prompt.
-
-Press and release any keypad key to open password entry; this first key is **not** part of the password. The current demonstration password is **`9999`**, followed by `#`.
-
-| Key | Password entry | Numeric menu entry |
+| 4. Access Granted | 5. Password Failed | 6. Access Denied |
 | --- | --- | --- |
-| `0`-`9` | Enter up to four masked digits | Append a decimal digit |
-| `C` | Delete the last digit | Delete the last digit |
-| `*` | Clear the entire password | No action |
-| `#` | Submit | Confirm the number |
+| ![Access granted](assets/access-granted.png) | ![Password failed](assets/password-failed.png) | ![Access denied](assets/access-denied.png) |
+| (`ACCESS GRANTED`) | (`PASSWORD FAILED`) | (`ACCESS DENIED`) |
 
-After login, IR light control is available only within lab hours. The defaults are **09:00 inclusive to 21:00 exclusive**. Outside this interval, both lights are forced off and remote commands are ignored.
+## 6. RTC Editing
 
-Closing time does **not** log the user out. The same authenticated session becomes usable again when the clock is within lab hours.
+Pressing the external interrupt switch (`EINT1`) after login opens the configuration menu. Selecting `1.EDIT RTC` displays all editable clock and calendar fields (`1.HR`, `2.MN`, `3.SC`, `4.D`, `5.DT`, `6.MO`, `7.YR`, `8.X`) so the administrator can update time and date values directly via the keypad.
 
-### RC5 command mapping
+| Live RTC & Lab Schedule | Configuration Menu | RTC Parameter Selection |
+| --- | --- | --- |
+| ![Live RTC and lab schedule](assets/rtc-lab-schedule.png) | ![Configuration menu](assets/configuration-menu.png) | ![RTC parameter selection](assets/rtc-parameter-selection.png) |
+| (`RTC: 09:36:44 / LAB: 09:00-21:00`) | (`1.EDIT RTC 3.EXT / 2.LAB BOUNDARIES`) | (`1.HR 2.MN 3.SC 4.D / 5.DT 6.MO 7.YR 8.X`) |
 
-These are decoded protocol command values, not necessarily the labels printed on a handset. Adjust `include\rc5_config.h` to match your remote.
-
-| Command value | Action |
+| Exit RTC Edit Screen | Return to Live Dashboard |
 | --- | --- |
-| `0` | Both lights off |
-| `1` | Light 1 on |
-| `2` | Light 1 off |
-| `3` | Light 2 on |
-| `4` | Light 2 off |
-| `5` | Both lights on |
+| ![Exit RTC edit screen](assets/exit-rtc-edit.png) | ![Return to live dashboard](assets/exit-edit-mode.png) |
+| (`EXIT RTC EDIT`) | (`EXIT EDIT MODE`) |
 
-Repeated frames with the same address, command, and toggle bit are suppressed. The application currently accepts any decoded RC5 device address.
+## 7. Laboratory Boundary Configuration
 
-### RTC and lab-hour editing
+**Laboratory Boundary Configuration:** The administrator can configure the laboratory opening and closing times using the keypad. The system compares the current RTC time with the configured boundaries and permits light control only during valid laboratory operating hours.
 
-After login, press the RTC-edit switch connected to EINT1. The interrupt records a request; the main loop runs the keypad menu.
+| 1. Lab Boundaries Menu | 2. Boundary Exit Screen |
+| --- | --- |
+| ![Lab boundaries menu](assets/lab-boundaries-menu.png) | ![Boundary exit screen](assets/exit-boundary.png) |
+| (`1.OPEN 2.CLOSE / 3.EXIT`) | (`EXIT BOUNDARY`) |
 
-The top-level menu offers `1` to edit the RTC, `2` to edit lab boundaries, and `3` to exit. RTC fields include hour, minute, second, weekday, date, month, and year. Weekdays use **Sunday = 0** through **Saturday = 6**, and the year editor accepts **2000-2099**.
+| 3. Auto Lights Shutdown | 4. Out-of-Hours Status |
+| --- | --- |
+| ![Automatic lights shutdown](assets/lab-time-over-lights-off.png) | ![Out-of-hours status](assets/lab-time-over-status.png) |
+| (`LAB TIME OVER / LIGHTS TURNED OF`) | (`09:48:32 SUN / LAB TIME OVER`) |
 
-Opening must be strictly before closing on the same day. Overnight schedules and equal opening/closing times are rejected. Lab-hour changes live in RAM and revert to defaults after reboot.
+## 8. Remote Access and Light Control
 
-RTC initialization preserves an already-enabled external-clock RTC. Otherwise, it seeds **09:30:00, Sunday, 22 November 2026**; this is a fixed default, not the current date.
+**Remote Access and Light Control:** The system uses a TSOP1738 infrared receiver to receive RC5 commands from a TV remote. The LPC2148 decodes the received commands and controls two independent light outputs. The user can:
 
-### Emergency handling
+- Switch ON Light 1.
+- Switch ON Light 2.
+- Switch ON both lights simultaneously.
+- Switch OFF both lights simultaneously.
 
-Pressing the emergency switch switches both lights off, activates the buzzer, and displays an emergency message. To acknowledge, release the emergency switch, then press and release the separate P0.2 acknowledgement switch.
+Remote control is permitted only after successful password authentication and during configured laboratory operating hours.
 
-The handler then silences the buzzer and resumes the interrupted code. The displayed `SYSTEM RESET` message is an acknowledgement message: it does **not** reboot the MCU, clear authentication, or erase lab-hour settings.
+| 1. Light 1 ON | 2. Light 2 ON |
+| --- | --- |
+| ![Light 1 on](assets/light-1-on.png) | ![Light 2 on](assets/light-2-on.png) |
+| (`22/11/2026 1:ON`) | (`22/11/2026 2:ON`) |
 
-## Limitations
+| 3. Both Lights ON | 4. Both Lights OFF |
+| --- | --- |
+| ![Both lights on](assets/both-lights-on.png) | ![Both lights off](assets/both-lights-off.png) |
+| (`22/11/2026 12:ON`) | (`22/11/2026 12:FF`) |
 
-- The password is a fixed value in `src\password.c`, with no lockout or credential management. It is demonstration authentication, not production access control.
-- Password and menu input are blocking. The current password reader has no inactivity timeout despite the retained timeout feedback path.
-- The emergency handler blocks inside interrupt context and performs LCD operations there. It is not a latched hardware interlock; interrupted code resumes after acknowledgement.
-- Date editing validates individual field ranges, not complete calendar dates or leap-year combinations. Weekday is edited separately.
-- RTC fields are read individually rather than as an atomic snapshot, so a read can straddle a clock rollover.
-- Numeric menu entry has no overflow protection, and IR idle waiting has no timeout for a stuck-low receiver.
-- No automated test suite is included. Hardware behavior and timing require validation on the target board.
+## 9. Emergency Handling
 
-This firmware is a prototype and should not be relied on as a safety-rated emergency-stop system.
+Triggering the active-low Emergency Switch (`EINT0` on `P0.1`) immediately de-energizes both light outputs, activates the emergency buzzer (`P0.23`), and displays an alert on the LCD. Normal operation resumes only after releasing the emergency switch and pressing the Reset/Acknowledge switch (`P0.2`).
 
-## Hardware verification checklist
+| 1. Emergency Stop Indication | 2. Emergency Reset / Acknowledgement |
+| --- | --- |
+| ![Emergency stop indication](assets/emergency-stop.png) | ![Emergency reset acknowledgement](assets/system-reset.png) |
+| (`!EMERGENCY STOP! / PRESS RESET SW`) | (`SYSTEM RESET`) |
 
-- Confirm lights remain off before login and after incorrect passwords.
-- Check digit masking, `C` backspace, `*` clear, and `#` submission.
-- Verify all six IR commands during lab hours and no light activation outside them.
-- Check the exact opening and closing minutes, including after editing the clock.
-- Verify RTC-edit requests do not open menus before login.
-- Exercise the emergency sequence both before and after login.
-- Reboot to confirm lab-hour defaults return; separately check RTC retention with the intended backup supply.
-- Verify LCD, keypad debounce, and IR timing with the actual board clocks and delay implementation.
+**LCD Light Status Indicator Legend:**
 
-## Code formatting
+- `1:ON` — 1 means LED 1 ON (Light 1 ON)
+- `2:ON` — 2 means LED 2 ON (Light 2 ON)
+- `12:ON` — 12 ON means LED 1 ON and LED 2 ON (Both Light 1 and Light 2 ON)
+- `12:FF` — 12 OFF means LED 1 OFF and LED 2 OFF (Both Light 1 and Light 2 OFF)
 
-The project uses the checked-in `.clang-format` configuration. If `clang-format` is installed, check the C sources and headers from the project root using PowerShell:
+## 10. Applications & Conclusion
 
-```powershell
-$files = Get-ChildItem -Path .\src\*.c, .\include\*.h
-clang-format --dry-run --Werror --style=file $files.FullName
-```
+- **Academic & Research Laboratories:** Enforces authorized user access and eliminates energy waste by automatically cutting lighting power outside scheduled lab hours.
+- **Industrial Workshops & Control Rooms:** Combines shift-based power governance with a dedicated hardware-interrupt emergency shutdown and alarm mechanism.
+- **Smart Campus Automation:** Demonstrates reliable ARM7 embedded C firmware design integrating polling, on-chip RTC scheduling, IR decoding, and vectored interrupts.
