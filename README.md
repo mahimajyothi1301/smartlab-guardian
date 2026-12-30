@@ -32,7 +32,7 @@ SmartLab Guardian is an embedded access-control and automated laboratory lightin
 
 ## 3. System Block Diagram
 
-![SmartLab Guardian system block diagram](assets/system-block-diagram.jpeg)
+![SmartLab Guardian system block diagram](block_diagram.png)
 
 *Figure 1: SmartLab Complete Project Block Diagram — LPC2148 Hardware Interfaces & Firmware Modules*
 
