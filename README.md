@@ -58,12 +58,12 @@ SmartLab Guardian is an embedded access-control and automated laboratory lightin
 
 | 1. Enter Password Prompt | 2. Masked Keypad Entry | 3. Password Matched |
 | --- | --- | --- |
-| ![Enter password prompt](assets/enter-password.png) | ![Masked keypad entry](assets/password-entry.png) | ![Password matched](assets/password-matched.png) |
+| <img src="assets/enter-password.png" alt="Enter password prompt" width="250" height="81"> | <img src="assets/password-entry.png" alt="Masked keypad entry" width="250" height="81"> | <img src="assets/password-matched.png" alt="Password matched" width="250" height="81"> |
 | (`ENTER PASSWORD:`) | (`ENTER PASSWORD: ****`) | (`PWD MATCH`) |
 
 | 4. Access Granted | 5. Password Failed | 6. Access Denied |
 | --- | --- | --- |
-| ![Access granted](assets/access-granted.png) | ![Password failed](assets/password-failed.png) | ![Access denied](assets/access-denied.png) |
+| <img src="assets/access-granted.png" alt="Access granted" width="250" height="81"> | <img src="assets/password-failed.png" alt="Password failed" width="250" height="81"> | <img src="assets/access-denied.png" alt="Access denied" width="250" height="81"> |
 | (`ACCESS GRANTED`) | (`PASSWORD FAILED`) | (`ACCESS DENIED`) |
 
 ## 6. RTC Editing
@@ -72,12 +72,12 @@ Pressing the external interrupt switch (`EINT1`) after login opens the configura
 
 | Live RTC & Lab Schedule | Configuration Menu | RTC Parameter Selection |
 | --- | --- | --- |
-| ![Live RTC and lab schedule](assets/rtc-lab-schedule.png) | ![Configuration menu](assets/configuration-menu.png) | ![RTC parameter selection](assets/rtc-parameter-selection.png) |
+| <img src="assets/rtc-lab-schedule.png" alt="Live RTC and lab schedule" width="250" height="81"> | <img src="assets/configuration-menu.png" alt="Configuration menu" width="250" height="81"> | <img src="assets/rtc-parameter-selection.png" alt="RTC parameter selection" width="250" height="81"> |
 | (`RTC: 09:36:44 / LAB: 09:00-21:00`) | (`1.EDIT RTC 3.EXT / 2.LAB BOUNDARIES`) | (`1.HR 2.MN 3.SC 4.D / 5.DT 6.MO 7.YR 8.X`) |
 
 | Exit RTC Edit Screen | Return to Live Dashboard |
 | --- | --- |
-| ![Exit RTC edit screen](assets/exit-rtc-edit.png) | ![Return to live dashboard](assets/exit-edit-mode.png) |
+| <img src="assets/exit-rtc-edit.png" alt="Exit RTC edit screen" width="250" height="81"> | <img src="assets/exit-edit-mode.png" alt="Return to live dashboard" width="250" height="81"> |
 | (`EXIT RTC EDIT`) | (`EXIT EDIT MODE`) |
 
 ## 7. Laboratory Boundary Configuration
@@ -86,12 +86,12 @@ Pressing the external interrupt switch (`EINT1`) after login opens the configura
 
 | 1. Lab Boundaries Menu | 2. Boundary Exit Screen |
 | --- | --- |
-| ![Lab boundaries menu](assets/lab-boundaries-menu.png) | ![Boundary exit screen](assets/exit-boundary.png) |
+| <img src="assets/lab-boundaries-menu.png" alt="Lab boundaries menu" width="250" height="81"> | <img src="assets/exit-boundary.png" alt="Boundary exit screen" width="250" height="81"> |
 | (`1.OPEN 2.CLOSE / 3.EXIT`) | (`EXIT BOUNDARY`) |
 
 | 3. Auto Lights Shutdown | 4. Out-of-Hours Status |
 | --- | --- |
-| ![Automatic lights shutdown](assets/lab-time-over-lights-off.png) | ![Out-of-hours status](assets/lab-time-over-status.png) |
+| <img src="assets/lab-time-over-lights-off.png" alt="Automatic lights shutdown" width="250" height="81"> | <img src="assets/lab-time-over-status.png" alt="Out-of-hours status" width="250" height="81"> |
 | (`LAB TIME OVER / LIGHTS TURNED OF`) | (`09:48:32 SUN / LAB TIME OVER`) |
 
 ## 8. Remote Access and Light Control
@@ -107,12 +107,12 @@ Remote control is permitted only after successful password authentication and du
 
 | 1. Light 1 ON | 2. Light 2 ON |
 | --- | --- |
-| ![Light 1 on](assets/light-1-on.png) | ![Light 2 on](assets/light-2-on.png) |
+| <img src="assets/light-1-on.png" alt="Light 1 on" width="250" height="81"> | <img src="assets/light-2-on.png" alt="Light 2 on" width="250" height="81"> |
 | (`22/11/2026 1:ON`) | (`22/11/2026 2:ON`) |
 
 | 3. Both Lights ON | 4. Both Lights OFF |
 | --- | --- |
-| ![Both lights on](assets/both-lights-on.png) | ![Both lights off](assets/both-lights-off.png) |
+| <img src="assets/both-lights-on.png" alt="Both lights on" width="250" height="81"> | <img src="assets/both-lights-off.png" alt="Both lights off" width="250" height="81"> |
 | (`22/11/2026 12:ON`) | (`22/11/2026 12:FF`) |
 
 ## 9. Emergency Handling
@@ -121,7 +121,7 @@ Triggering the active-low Emergency Switch (`EINT0` on `P0.1`) immediately de-en
 
 | 1. Emergency Stop Indication | 2. Emergency Reset / Acknowledgement |
 | --- | --- |
-| ![Emergency stop indication](assets/emergency-stop.png) | ![Emergency reset acknowledgement](assets/system-reset.png) |
+| <img src="assets/emergency-stop.png" alt="Emergency stop indication" width="250" height="81"> | <img src="assets/system-reset.png" alt="Emergency reset acknowledgement" width="250" height="81"> |
 | (`!EMERGENCY STOP! / PRESS RESET SW`) | (`SYSTEM RESET`) |
 
 **LCD Light Status Indicator Legend:**
