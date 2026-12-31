@@ -1,5 +1,7 @@
 # SmartLab Guardian
 
+![SmartLab Guardian — Secure and Automated Laboratory Control System](assets/title-image.jpeg)
+
 **Intelligent Laboratory Access & Automated Light Control System using NXP LPC2148 (ARM7TDMI)**
 
 **MCU:** NXP LPC2148 (ARM7TDMI-S) | **Language:** Embedded C | **Peripherals:** 16x2 LCD, 4x4 Keypad, On-Chip RTC, TSOP1738 IR (RC5), EINT0 & EINT1
@@ -32,7 +34,7 @@ SmartLab Guardian is an embedded access-control and automated laboratory lightin
 
 ## 3. System Block Diagram
 
-![SmartLab Guardian system block diagram](block_diagram.png)
+![SmartLab Guardian system block diagram](assets/system-block-diagram.jpeg)
 
 *Figure 1: SmartLab Complete Project Block Diagram — LPC2148 Hardware Interfaces & Firmware Modules*
 
@@ -129,8 +131,40 @@ Triggering the active-low Emergency Switch (`EINT0` on `P0.1`) immediately de-en
 - `12:ON` — 12 ON means LED 1 ON and LED 2 ON (Both Light 1 and Light 2 ON)
 - `12:FF` — 12 OFF means LED 1 OFF and LED 2 OFF (Both Light 1 and Light 2 OFF)
 
-## 10. Applications & Conclusion
+## 10. Advantages of the Proposed System
 
-- **Academic & Research Laboratories:** Enforces authorized user access and eliminates energy waste by automatically cutting lighting power outside scheduled lab hours.
-- **Industrial Workshops & Control Rooms:** Combines shift-based power governance with a dedicated hardware-interrupt emergency shutdown and alarm mechanism.
-- **Smart Campus Automation:** Demonstrates reliable ARM7 embedded C firmware design integrating polling, on-chip RTC scheduling, IR decoding, and vectored interrupts.
+- **Enhanced Access Security:** Prevents unauthorized operation of sensitive laboratory equipment through 4-digit masked keypad password authentication.
+- **Automated Energy Conservation:** Eliminates electricity wastage by automatically turning OFF all lights and blocking remote commands outside configured laboratory hours (`09:00` to `21:00`).
+- **Deterministic Emergency Response:** Uses a dedicated vectored external interrupt (`EINT0`) to cut power to all outputs immediately and sound an alarm without waiting for main-loop polling.
+- **Maintenance Without Reprogramming:** Allows administrators to update the on-chip RTC date, time, and lab operating boundaries in real time via `EINT1` and the keypad.
+- **Convenient Contactless Control:** Enables authorized supervisors to toggle individual or combined loads from a distance using a standard RC5 infrared TV remote.
+
+## 11. Real-World Applications
+
+### Academic & Engineering Laboratories
+
+Restricts laboratory equipment usage to scheduled college hours while protecting high-value instruments from unauthorized access.
+
+### Research & Testing Facilities
+
+Ensures controlled, time-bounded operation of sensitive test benches and provides instant hardware emergency shutdown during faults.
+
+### Industrial Workshops & Server/Control Rooms
+
+Enforces shift-based power governance with a dedicated hardware-interrupt emergency shutdown and audible alarm mechanism.
+
+### Smart Campus & Classroom Automation
+
+Automates lighting and appliance schedules across lecture halls and seminar rooms to significantly reduce institutional electricity costs.
+
+## 12. Future Enhancements
+
+- **Multi-Factor Authentication (RFID / Biometric):** Integrate an RFID reader or fingerprint module alongside the 4x4 matrix keypad to maintain individual user entry logs.
+- **IoT Cloud Monitoring & Mobile Alerts:** Interface an ESP8266/ESP32 Wi-Fi or GSM module via UART to send real-time SMS or mobile app notifications during `EINT0` emergency stops or failed login attempts.
+- **Non-Volatile EEPROM Configuration Storage:** Store custom passwords and modified lab opening/closing boundaries in external I2C EEPROM so settings persist even after a complete power cycle.
+- **High-Power AC Load Switching:** Replace indicator LEDs with opto-isolated relay driver modules (`ULN2003` / `MOC3021`) to safely switch high-voltage AC lab equipment and heavy lighting banks.
+- **Automated Occupancy & Environmental Sensing:** Add PIR motion sensors and temperature/smoke sensors to automatically switch off lights in empty rooms or trigger emergency shutdown during fire hazards.
+
+## 13. Conclusion
+
+SmartLab Guardian demonstrates a reliable, cost-effective, and scalable embedded control architecture built on the NXP LPC2148 (ARM7TDMI) microcontroller. By integrating keypad authentication, on-chip RTC schedule enforcement, RC5 infrared remote control, and vectored external interrupts (`EINT0` and `EINT1`), the system improves laboratory safety, prevents unauthorized equipment access, and significantly reduces energy wastage in modern institutional and industrial environments.
